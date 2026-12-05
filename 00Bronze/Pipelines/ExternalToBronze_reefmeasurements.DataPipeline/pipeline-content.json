@@ -1,0 +1,1115 @@
+{
+  "properties": {
+    "activities": [
+      {
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "formatSettings": {
+              "type": "DelimitedTextReadSettings"
+            },
+            "storeSettings": {
+              "type": "LakehouseReadSettings",
+              "recursive": true,
+              "enablePartitionDiscovery": false
+            }
+          },
+          "datasetSettings": {
+            "type": "DelimitedText",
+            "typeProperties": {
+              "location": {
+                "type": "LakehouseLocation",
+                "fileName": "icp-analysis-341531-nl.csv"
+              },
+              "columnDelimiter": ";",
+              "quoteChar": "\"",
+              "escapeChar": "\\",
+              "firstRowAsHeader": true
+            },
+            "schema": [],
+            "linkedService": {
+              "name": "ExternLakehouse",
+              "properties": {
+                "type": "Lakehouse",
+                "typeProperties": {
+                  "artifactId": "623fdbf5-a89d-449a-a93f-2a88f47f1b47",
+                  "workspaceId": "c5f62be6-7b28-48d7-a534-aa778344c05c",
+                  "rootFolder": "Files"
+                },
+                "annotations": []
+              }
+            },
+            "annotations": []
+          }
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "Lookup CSV file",
+        "dependsOn": []
+      },
+      {
+        "type": "Copy",
+        "typeProperties": {
+          "source": {
+            "type": "DelimitedTextSource",
+            "formatSettings": {
+              "type": "DelimitedTextReadSettings"
+            },
+            "additionalColumns": [
+              {
+                "name": "Filepath",
+                "value": "$$FILEPATH"
+              },
+              {
+                "name": "ExternalToBronzedatetime",
+                "value": {
+                  "value": "@pipeline().TriggerTime",
+                  "type": "Expression"
+                }
+              },
+              {
+                "name": "PipelineRunID",
+                "value": {
+                  "value": "@pipeline().RunId",
+                  "type": "Expression"
+                }
+              }
+            ],
+            "storeSettings": {
+              "type": "LakehouseReadSettings",
+              "recursive": true,
+              "enablePartitionDiscovery": false
+            },
+            "datasetSettings": {
+              "type": "DelimitedText",
+              "typeProperties": {
+                "location": {
+                  "type": "LakehouseLocation",
+                  "fileName": "icp-analysis-341531-nl.csv"
+                },
+                "columnDelimiter": ";",
+                "quoteChar": "\"",
+                "escapeChar": "\\",
+                "firstRowAsHeader": true
+              },
+              "schema": [],
+              "linkedService": {
+                "name": "ExternLakehouse",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "artifactId": "623fdbf5-a89d-449a-a93f-2a88f47f1b47",
+                    "workspaceId": "c5f62be6-7b28-48d7-a534-aa778344c05c",
+                    "rootFolder": "Files"
+                  },
+                  "annotations": []
+                }
+              },
+              "annotations": []
+            }
+          },
+          "sink": {
+            "type": "ParquetSink",
+            "formatSettings": {
+              "type": "ParquetWriteSettings",
+              "enableVertiParquet": true
+            },
+            "storeSettings": {
+              "type": "LakehouseWriteSettings"
+            },
+            "datasetSettings": {
+              "type": "Parquet",
+              "typeProperties": {
+                "location": {
+                  "type": "LakehouseLocation",
+                  "folderPath": "reef_measurements",
+                  "fileName": {
+                    "value": "@concat(\n    'ICP_test_analysedatum_',\n    formatDateTime(activity('Lookup CSV file').output.firstRow.analysis_date, 'yyyyMMdd_HHmmss'),\n    '.parquet'\n)",
+                    "type": "Expression"
+                  }
+                },
+                "compressionCodec": "snappy"
+              },
+              "schema": [],
+              "connectionSettings": {
+                "name": "Bronze",
+                "properties": {
+                  "type": "Lakehouse",
+                  "typeProperties": {
+                    "artifactId": "4929dcda-6c0f-485f-adc6-aab569179ad1",
+                    "workspaceId": "00000000-0000-0000-0000-000000000000",
+                    "rootFolder": "Files"
+                  },
+                  "externalReferences": {
+                    "connection": "fef49671-8604-48e6-9e8e-5ef68dd2267a"
+                  },
+                  "annotations": []
+                }
+              },
+              "annotations": []
+            }
+          },
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "id",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "id",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "water_type",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "water_type",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "owner_type",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "owner_type",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ag",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ag",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "al",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "al",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ar",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ar",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "as",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "as",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "b",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "b",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ba",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ba",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "be",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "be",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "br",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "br",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ca",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ca",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "cd",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "cd",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "co",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "co",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "cr",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "cr",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "cs",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "cs",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "cu",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "cu",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "fe",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "fe",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ga",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ga",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "hf",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "hf",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "hg",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "hg",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "i",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "i",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "k",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "k",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "la",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "la",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "li",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "li",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "mg",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "mg",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "mn",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "mn",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "mo",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "mo",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "na",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "na",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "nd",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "nd",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ni",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ni",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "p",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "p",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "pb",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "pb",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "s",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "s",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sb",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sb",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sc",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sc",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "se",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "se",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "si",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "si",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sn",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sn",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sr",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sr",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "te",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "te",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "th",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "th",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ti",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "ti",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "tl",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "tl",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "u",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "u",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "v",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "v",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "w",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "w",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "zn",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "zn",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "zr",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "zr",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "fluoride",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "fluoride",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "chloride",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "chloride",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "bromide",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "bromide",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "nitrate",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "nitrate",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "nitrite",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "nitrite",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sulfate",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sulfate",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "conductivity",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "conductivity",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "pH",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "pH",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "alkalinityDkH",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "alkalinityDkH",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "salinity",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "salinity",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sak254",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sak254",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sak410",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sak410",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sak436",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sak436",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "npoc",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "npoc",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "tnb",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "tnb",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "density",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "density",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "densityrel",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "densityrel",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "po4g",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "po4g",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "po4er",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "po4er",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "smell",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "smell",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "color",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "color",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "analysis_date",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "analysis_date",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "note",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "note",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "aquarium_id",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "aquarium_id",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "sample_id",
+                  "type": "String",
+                  "physicalType": "String"
+                },
+                "sink": {
+                  "name": "sample_id",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "Filepath",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "Filepath",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "ExternalToBronzedatetime",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "ExternalToBronzedatetime",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "PipelineRunID",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "PipelineRunID",
+                  "type": "String",
+                  "physicalType": "String"
+                }
+              }
+            ],
+            "typeConversion": true,
+            "typeConversionSettings": {
+              "allowDataTruncation": true,
+              "treatBooleanAsNumber": false
+            }
+          },
+          "enableStaging": false
+        },
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureInput": false,
+          "secureOutput": false
+        },
+        "name": "CopyReefMeasurementsToBronze",
+        "dependsOn": [
+          {
+            "activity": "Lookup CSV file",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ]
+      }
+    ],
+    "variables": {
+      "Filename": {
+        "type": "String"
+      }
+    }
+  }
+}

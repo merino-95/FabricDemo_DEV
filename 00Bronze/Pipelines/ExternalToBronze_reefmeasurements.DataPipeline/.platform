@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "ExternalToBronze_reefmeasurements"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "7bb7693f-359b-8dc6-4287-937e9eff1370"
+  }
+}
