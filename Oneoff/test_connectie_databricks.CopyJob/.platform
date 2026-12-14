@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "CopyJob",
+    "displayName": "test_connectie_databricks"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "bac3a99c-09ee-8cf7-4b06-dd6ea184c050"
+  }
+}
